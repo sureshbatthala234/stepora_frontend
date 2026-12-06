@@ -165,7 +165,7 @@ export default function UserDashboard({ initialTab = 'shop' }) {
     try {
       const [catRes, prodRes] = await Promise.all([
         api.get('/api/categories'),
-        api.get('/api/products?page=0&size=100'),
+        api.get('/api/products?page=0&size=200'),
       ]);
       const catList = catRes.data || [];
       const prodList = prodRes.data?.content || [];

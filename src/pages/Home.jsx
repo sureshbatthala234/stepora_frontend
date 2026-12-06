@@ -64,8 +64,8 @@ export default function Home() {
     setError(null);
     try {
       const url = selectedCategory
-        ? `/api/products?categoryId=${selectedCategory}&page=0&size=100`
-        : `/api/products?page=0&size=100`;
+        ? `/api/products?categoryId=${selectedCategory}&page=0&size=200`
+        : `/api/products?page=0&size=200`;
       const res = await api.get(url);
       setProducts(res.data.content || []);
     } catch (err) {
