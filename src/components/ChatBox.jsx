@@ -275,10 +275,10 @@ export default function ChatBox() {
                 <div className="chatbox-title">Stepora AI Assistant</div>
                 <div className="chatbox-status">
                   {ollamaStatus === true
-                    ? '● Ollama Connected'
+                    ? '● AI Connected'
                     : ollamaStatus === false
-                    ? '○ Catalog Mode (Ollama offline)'
-                    : '● Powered by Ollama'}
+                    ? '● Catalog Assistant'
+                    : '● Stepora AI'}
                 </div>
               </div>
             </div>
