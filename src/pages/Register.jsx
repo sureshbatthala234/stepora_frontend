@@ -43,7 +43,7 @@ export default function Register() {
       setSuccess('Account created successfully! Redirecting to sign in...');
       setTimeout(() => {
         navigate('/login');
-      }, 1500);
+      }, 300);
     } catch (err) {
       const msg = err.response?.data?.message || 'Registration failed';
       setError(msg);

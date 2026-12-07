@@ -43,7 +43,7 @@ export default function AdminRegister() {
       setSuccess('Administrator registered successfully! Redirecting to admin sign in...');
       setTimeout(() => {
         navigate('/admin/login');
-      }, 1500);
+      }, 300);
     } catch (err) {
       const msg = err.response?.data?.message || 'Admin registration failed';
       setError(msg);

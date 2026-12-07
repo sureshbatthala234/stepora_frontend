@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import Modal from '../components/Modal';
+import { readCatalogCache, writeCatalogCache } from '../utils/catalogCache';
 import {
   ShoppingCartSection,
   MyOrdersSection,
@@ -65,11 +66,12 @@ export default function UserDashboard({ initialTab = 'shop' }) {
   const sidebarOpen = activeMenu === 'mobile-sidebar';
   const logoutModalOpen = activeMenu === 'logout';
 
-  // Live catalog & user orders
-  const [categories, setCategories] = useState([]);
-  const [products, setProducts] = useState([]);
+  // Live catalog & user orders (instant hydration from session/memory cache on reload or return)
+  const initialCatalog = readCatalogCache();
+  const [categories, setCategories] = useState(() => initialCatalog?.categories || []);
+  const [products, setProducts] = useState(() => initialCatalog?.products || []);
   const [orders, setOrders] = useState([]);
-  const [loadingCatalog, setLoadingCatalog] = useState(true);
+  const [loadingCatalog, setLoadingCatalog] = useState(() => !(initialCatalog?.products?.length > 0));
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [catalogError, setCatalogError] = useState('');
 
@@ -158,9 +160,12 @@ export default function UserDashboard({ initialTab = 'shop' }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeMenu]);
 
-  // Load categories + products
+  // Load categories + products (stale-while-revalidate when cached)
   const loadCatalog = useCallback(async () => {
-    setLoadingCatalog(true);
+    const cached = readCatalogCache();
+    if (!cached?.products?.length) {
+      setLoadingCatalog(true);
+    }
     setCatalogError('');
     try {
       const [catRes, prodRes] = await Promise.all([
@@ -171,6 +176,7 @@ export default function UserDashboard({ initialTab = 'shop' }) {
       const prodList = prodRes.data?.content || [];
       setCategories(catList);
       setProducts(prodList);
+      writeCatalogCache(catList, prodList);
 
       const paramCat = searchParams.get('category');
       if (paramCat) {
@@ -180,7 +186,9 @@ export default function UserDashboard({ initialTab = 'shop' }) {
         if (match) setSelectedCategory(String(match.categoryId));
       }
     } catch (err) {
-      setCatalogError('Failed to load products. Please ensure the backend is running.');
+      if (!cached?.products?.length) {
+        setCatalogError('Failed to load products. Please ensure the backend is running.');
+      }
     } finally {
       setLoadingCatalog(false);
     }

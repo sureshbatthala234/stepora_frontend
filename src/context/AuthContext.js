@@ -25,14 +25,14 @@ export const AuthProvider = ({ children }) => {
       const res = await api.get('/api/auth/me');
       setUser(res.data.username);
       setRole(res.data.role);
-      // Fetch cart count for customer
       if (res.data.role === 'CUSTOMER') {
-        try {
-          const cRes = await api.get('/api/cart/count');
-          setCartCount(cRes.data.count || 0);
-        } catch {
-          setCartCount(0);
+        if (typeof res.data.cartCount === 'number') {
+          setCartCount(res.data.cartCount);
+        } else {
+          refreshCartCount();
         }
+      } else {
+        setCartCount(0);
       }
     } catch (err) {
       setUser(null);
@@ -41,7 +41,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [refreshCartCount]);
 
   useEffect(() => {
     checkAuth();
@@ -61,7 +61,11 @@ export const AuthProvider = ({ children }) => {
     const res = await api.post('/api/auth/login', { email, password });
     setUser(res.data.username);
     setRole(res.data.role);
-    await refreshCartCount();
+    if (typeof res.data.cartCount === 'number') {
+      setCartCount(res.data.cartCount);
+    } else {
+      refreshCartCount();
+    }
     return res.data;
   };
 
